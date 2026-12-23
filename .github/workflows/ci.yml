@@ -1,0 +1,34 @@
+name: CI
+
+# Also gives Renovate a non-renovate/ check: without one it never automerges its own PRs here.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # default.json is the preset every repo extends: a broken one breaks all of them.
+      - name: Validate Renovate config
+        uses: docker://ghcr.io/renovatebot/renovate:45.49.12@sha256:50008f498629130c40b7b8a11b59c377fdf84e0688134d75a7fc3fec507e1441
+        with:
+          args: renovate-config-validator --strict --no-global default.json renovate.json
+
+      - name: Lint workflows
+        uses: docker://rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+        with:
+          args: -color

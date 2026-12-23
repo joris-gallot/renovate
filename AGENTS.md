@@ -16,6 +16,7 @@ Self-hosted Renovate for every repo of the `joris-gallot` account, run from GitH
   ```
 
   and adds its own `packageRules` there when needed.
+- This repo is itself processed (`renovate.json` extends `local>joris-gallot/renovate`). `.github/workflows/ci.yml` validates the configs and lints the workflows; it is also the non-`renovate/` check Renovate needs before it automerges anything here.
 - The Mend-hosted Renovate app must stay off for these repos: both would push to the same `renovate/*` branches.
 - Repos in the `Kinora-dev` and `reviu-dev` orgs have their own per-repo workflow and are not covered here.
 
